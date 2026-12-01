@@ -32,6 +32,10 @@ ItemData.templates = {
         class = "consumable", type = "c_Potion", name = "Brittle-Bone Brew",
         base_weight = 1, value = 5, effect = "Seeping into armor and marrow alike, leaving its victim fragile as dried twigs.",
         effectFn = function(subject) if subject.defence then subject.defence = subject.defence - 7 end end, me = false 
+    },
+    eye = {
+        class = "item", type = "i_Eye", name = "Definitely Real Looking Eye",
+        base_weight = 1, value = 0, description = "Single Eyeball cleanly taken from some creature. Some people seem interested in these"
     }
     
             
@@ -44,7 +48,7 @@ function ItemData.new(key)
     elseif tpl.class == "consumable" then
         return Consumable.new(tpl.type, tpl.name, tpl.base_weight, tpl.value, tpl.effect, tpl.effectFn, tpl.me)
     elseif tpl.class == "item" then
-        return Item.new(tpl.type, tpl.name, tpl.base_weight, tpl.value)
+        return Item.new(tpl.type, tpl.name, tpl.base_weight, tpl.value, tpl.description)
     elseif tpl.class == "equipment" then
         return Equipment.new(tpl)
     end

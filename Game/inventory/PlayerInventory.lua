@@ -54,7 +54,7 @@ function PlayerInventory:add_item(item, cost)
 
         
     elseif prefix == "i_" then
-        local newItem = Item.new(item.type, item.name, item.base_weight, item.value)
+        local newItem = Item.new(item.type, item.name, item.base_weight, item.value, item.description)
         table.insert(self.items.items, newItem)
         self.current_weight = self.current_weight + item.base_weight
         self.money = self.money - cost

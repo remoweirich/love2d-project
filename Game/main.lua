@@ -4,6 +4,7 @@ world = wf.newWorld(0, 0)
 local State = require "states/State"
 local Explore = require "states/Explore"
 local LoseState = require "states/LoseState"
+local WinState = require 'states/WinState'
 
 local ItemData = require "data/ItemData"
 
@@ -40,9 +41,9 @@ local function newGame()
     end
 
     player = Player.new(playerParams, 30, 0)
-    local axe = ItemData.new("axe")
-    axe:repair()
-    player.inventory:add_item(axe, 0)
+    -- local axe = ItemData.new("axe")
+    -- axe:repair()
+    -- player.inventory:add_item(axe, 0)
 
     State.push(Explore, "maps/test2.lua", 350, 250)
 end
@@ -60,6 +61,7 @@ function love.load()
 
     updateUI(love.graphics.getHeight())
     LoseState.onRestart = newGame
+    WinState.onRestart = newGame
     newGame()
 
 end

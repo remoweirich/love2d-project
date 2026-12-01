@@ -48,7 +48,7 @@ function ChestInventory:add_item(item)
         self.slotsUsed = self.slotsUsed + 1
         
     elseif prefix == "i_" then
-        local newItem = Item.new(item.type, item.name, item.base_weight, item.value)
+        local newItem = Item.new(item.type, item.name, item.base_weight, item.value, item.description)
         table.insert(self.items.items, newItem)
         self.slotsUsed = self.slotsUsed + 1
 

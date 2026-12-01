@@ -1,4 +1,6 @@
-Dialove = require "libraries/Dialove"
+local Dialove = require "libraries/Dialove"
+local State = require "states/State"
+local WinState = require "states/WinState"
 
 local Dialog = {}
 
@@ -144,7 +146,7 @@ Dialog.startingDialog = {
                     {
                         "Give him the eye",
                         function ()
-                            return true
+                            State.push(WinState)
                         end
                     }
                 }

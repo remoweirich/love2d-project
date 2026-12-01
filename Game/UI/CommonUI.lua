@@ -7,7 +7,8 @@ CommonUI.icons = {
     { name = "Charon's Kiss", iconPath = "images/icons/CharonsKiss.png"},
     { name = "Unsharp Dagger", iconPath = "images/icons/UnsharpDagger.png" },
     { name = "Dirty Gold Coin", iconPath = "images/icons/Coin.png" },
-    { name = "Brittle-Bone Brew", iconPath = "images/icons/BrittleBoneBrew.png" }
+    { name = "Brittle-Bone Brew", iconPath = "images/icons/BrittleBoneBrew.png" },
+    { name = "Definitely Real Looking Eye", iconPath = "images/icons/DefinitelyRealLookingEye.png" }
 
 }
 

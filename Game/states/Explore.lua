@@ -424,11 +424,11 @@ function Explore.keypressed(key)
         elseif i.haveMet then
             local found = false
             for i, item in ipairs(player.inventory.items.items) do
-                if item.name == "Definitely real looking Eye" then
+                if item.name == "Definitely Real Looking Eye" then
                     found = true
                 end
             end
-            local goalMet = i.dialog.introMet(i, found)
+            i.dialog.introMet(i, found)
             DialogManager:pop()
             State.push(DialogState, function () 
                 if i.subType == "Start" then
@@ -437,9 +437,6 @@ function Explore.keypressed(key)
                     State.push(Utils.whichState(i), i) 
                 end
             end)
-            if goalMet then
-                State.push(LoseState)
-            end
         else
             if i.type == "MapChange" then
                 loadMap(i.mapPath, i.spawnX, i.spawnY)

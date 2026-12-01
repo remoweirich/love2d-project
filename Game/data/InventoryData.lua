@@ -4,8 +4,8 @@ local InventoryData = {}
 
 InventoryData.chestTemplates = {
     c1 = { "dagger", "potion", "coin", "coin" },
-    c2 = { "potion", "potion", "coin" },
-    c3 = { "coin", "coin", "brittlebone"},
+    c2 = { "coin", "eye" },
+    c3 = { "coin", "coin", "potion"},
     c4 = { "dagger"}
 }
 
