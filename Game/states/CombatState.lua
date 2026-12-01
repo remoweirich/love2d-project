@@ -95,6 +95,7 @@ end
 function CombatState.enter(enemy, onFinish)
     showMessage("You are attacked by a " .. enemy.name)
     CombatState.enemy = enemy
+    CombatState.enemyDefence = enemy.defence
     CombatState.onFinish = onFinish
     CombatState.phase = "menu"
     CombatState.menuIndex = 1
@@ -138,7 +139,7 @@ local function doItem(item)
     if item.me then
         item:use(player)
         player.inventory:remove_item(item, 0)
-        showMessage("You feel warm inside... Effect: " .. item.effect, function ()
+        showMessage("Used " .. item.name .. "... Effect: " .. item.effect, function ()
             enemyTurn()
         end)
     else
@@ -164,7 +165,11 @@ local function doFlee()
     local enemy = CombatState.enemy
     local chance = fleeChance(player.speed, enemy.speed)
     if love.math.random(100) <= chance then
-        showMessage("You got away!", function() CombatState.finish("fled") end)
+        showMessage("You got away!", function() 
+            CombatState.finish("fled") 
+            enemy.hp = enemy.maxHp
+            enemy.defence = CombatState.enemyDefence
+        end)
     else
         showMessage("Couldn't escape..!", function() enemyTurn() end)
     end

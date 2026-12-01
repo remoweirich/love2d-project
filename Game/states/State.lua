@@ -24,6 +24,12 @@ function State.update(dt)
     end
 end
 
+function State.clear()
+    while #State.stack > 0 do
+        State.pop()
+    end
+end
+
 function State.keypressed(key)
     local s = State.current()
     if s.keypressed then

@@ -178,7 +178,7 @@ function ChestUI.draw(chest)
         if item then
             for _, tbl in ipairs(icons) do
                 if tbl.name == item.name then
-                    local icn = love.graphics.newImage(tbl.icon)
+                    local icn = tbl.icon
                     local s = size / icn:getWidth()
                     love.graphics.setColor(1, 1, 1, 1)
                     love.graphics.draw(icn, x, y, 0, s, s)
@@ -219,7 +219,7 @@ function ChestUI.draw(chest)
 
         for _, tbl in ipairs(icons) do
             if tbl.name == sel.name then
-                local icn = love.graphics.newImage(tbl.icon)
+                local icn = tbl.icon
                 love.graphics.setColor(1,1,1,1)
                 love.graphics.draw(icn, lidX + 2*u, previewY + 2*u, 0, 1.35*u, 1.35*u)
             end

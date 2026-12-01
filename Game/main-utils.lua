@@ -1,5 +1,6 @@
 local ChestState = require "states/ChestState"
 local ShopState = require "states/ShopState"
+local BlacksmithState = require "states/BlacksmithState"
 
 local Utils = {}
 
@@ -25,6 +26,9 @@ function Utils.whichState(interactable)
     if interactable.type == "Chest" then
         return ChestState
     elseif interactable.type == "Player" then
+        if interactable.subType == "Blacksmith" then
+            return BlacksmithState
+        end
         return ShopState
     end
 end

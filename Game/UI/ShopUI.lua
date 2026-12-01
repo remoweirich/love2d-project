@@ -165,7 +165,7 @@ function ShopUI.draw(person)
 
         for _, tbl in ipairs(icons) do
             if tbl.name == item.name then
-                local icn = love.graphics.newImage(tbl.icon)
+                local icn = tbl.icon
                 love.graphics.setColor(1,1,1,1)
                 love.graphics.draw(icn, leftX + 2*u, itemY+ 2*u, 0, 1/2.1*u, 1/2.1*u)
             end
@@ -201,7 +201,7 @@ function ShopUI.draw(person)
 
         for _, tbl in ipairs(icons) do
             if tbl.name == sel.name then
-                local icn = love.graphics.newImage(tbl.icon)
+                local icn = tbl.icon
                 love.graphics.setColor(1,1,1,1)
                 love.graphics.draw(icn, rightX + 2*u, previewY + 2*u, 0, 1*u, 1*u)
             end

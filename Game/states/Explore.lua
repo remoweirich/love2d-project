@@ -2,10 +2,14 @@ local State = require "states/State"
 local DialogState = require "states/DialogState"
 local BookState = require "states/BookState"
 local CombatState = require "states/CombatState"
+local LoseState = require "states/LoseState"
+local WinState = require "states/WinState"
 
 local Utils = require "main-utils"
 
 local sti = require "libraries/sti"
+
+local anim8 = require "libraries.anim8"
 
 local camera = require 'libraries/camera'
 local cam = camera()
@@ -15,6 +19,7 @@ local EnemyData = require "data/EnemyData"
 local InventoryData = require "data/InventoryData"
 
 local Player = require "entities/Player"
+local Entity = require "entities/Entity"
 
 local Inventory = require "inventory/inventory"
 local PlayerInventory = require "inventory/PlayerInventory"
@@ -26,7 +31,7 @@ local ChestUI = require "UI/ChestUI"
 
 local Explore = { overlay = false}
 local map
-local walls, trees, plants, bushes, stones, chests = {}, {}, {}, {}, {}, {}
+local walls, trees, plants, bushes, stones, chests, torches = {}, {}, {}, {}, {}, {}, {}
 local interactables = {}
 local enemies = {}
 local npcs = {}
@@ -59,7 +64,7 @@ local function loadMap(path, spawnX, spawnY)
     unloadMap()
     currentMapPath = path
     map = sti(currentMapPath)
-    walls, trees, plants, bushes, stones, mapChange = {}, {}, {}, {}, {}, {}
+    walls, trees, plants, bushes, stones, torches, mapChange = {}, {}, {}, {}, {}, {}, {}
 
     if map.layers["Walls"] then
         for i, obj in pairs(map.layers["Walls"].objects) do
@@ -100,6 +105,21 @@ local function loadMap(path, spawnX, spawnY)
             table.insert(stones, stone)
         end
     end
+
+    if map.layers["Torches"] then
+            for i, obj in pairs(map.layers["Torches"].objects) do
+                local torch = {
+                    x = obj.x, y = obj.y,
+                    spriteSheet = love.graphics.newImage("images/wall_torch_anim.png"),
+                    animations = {}
+                }
+                torch.grid = anim8.newGrid( 32, 32, torch.spriteSheet:getWidth(), torch.spriteSheet:getHeight())
+                torch.animations.on = anim8.newAnimation(torch.grid('1-8', 1), 0.1)
+                torch.anim = torch.animations.on
+
+                table.insert(torches, torch)
+            end
+        end
 
     if map.layers["MapChange"] then
         for i, obj in pairs(map.layers["MapChange"].objects) do
@@ -144,19 +164,6 @@ local function loadMap(path, spawnX, spawnY)
             end
         end
 
-        -- local sword = ItemData.new("sword")
-        -- local potion = ItemData.new("potion")
-        -- local potion2 = ItemData.new("potion2")
-        -- local axe = ItemData.new("axe")
-
-        -- if chests[1] then
-        --     chests[1].inventory:add_item(axe)
-        --     chests[1].inventory:add_item(axe)
-        --     chests[1].inventory:add_item(potion)
-        --     chests[1].inventory:add_item(potion)
-        --     print("Enemies geladen:", #enemies)
-        -- end
-
         if map.layers["EnemyObj"] then
             for i, obj in pairs(map.layers["EnemyObj"].objects) do
                 local key = obj.properties.enemyType
@@ -165,14 +172,13 @@ local function loadMap(path, spawnX, spawnY)
             end
         end
 
-
         if map.layers["NPC"] then
             for i, obj in pairs(map.layers["NPC"].objects) do
-                local npcSpriteSheetPath = "images/character_1_frame16x20.png"
+                local npcBaseSpriteSheetPath = "images/character_1_frame16x20.png"
                 local npcParams = {
                     x = obj.x, y = obj.y, 
                     hp = 100, speed = 0,
-                    imagePath = npcSpriteSheetPath
+                    imagePath = npcBaseSpriteSheetPath
                 }
                 if obj.properties.npcType == "Shop" then
                     local npc  = Player.new(npcParams, 100, 50) 
@@ -188,7 +194,31 @@ local function loadMap(path, spawnX, spawnY)
                         local newItem = ItemData.new(key)
                         npc.inventory:add_item(newItem, 0)
                     end
-                    table.insert(interactables, npc)
+                    
+                    table.insert(npcs, npc)
+
+                elseif obj.properties.npcType == "Blacksmith" then
+                    npcParams.imagePath = "images/Blacksmith.png"
+                    local npc = Player.new(npcParams, 100, 100)
+                    npc.subType = "Blacksmith"
+                    npc.name = obj.properties.npcName
+                    npc.anim:gotoFrame(2)
+                    npc.collider:setType("static")
+                    npc.haveMet = false
+                    npc.dialog = Dialog.blacksmithDialog
+
+                    table.insert(npcs, npc)
+
+                elseif obj.properties.npcType == "start" then
+                    npcParams.imagePath = "images/startNPC.png"
+                    local npc = Player.new(npcParams, 0, 0)
+                    npc.subType = "Start"
+                    npc.name = obj.properties.npcName
+                    npc.anim:gotoFrame(2)
+                    npc.collider:setType("static")
+                    npc.haveMet = false
+                    npc.dialog = Dialog.startingDialog
+
                     table.insert(npcs, npc)
                 end
                 
@@ -226,17 +256,20 @@ function Explore.exit()
     for _, c in ipairs(plants) do c:destroy() end
     for _, c in ipairs(bushes) do c:destroy() end
     for _, c in ipairs(stones) do c:destroy() end
-    for _, c in ipairs(chests) do c.collider:destroy() end
-    for _, c in ipairs(npcs) do c.collider:destroy() end
-    for _, c in ipairs(mapChange) do c.collider:destroy() end
     for _,c in ipairs(trees) do c:destroy() end
-    chests = {}
-    interactables = {}
-    npcs = {}
-    enemies = {}
-    trees = {}
-    -- if ShopKeeper then ShopKeeper.collider:destroy() end
-    -- ShopKeeper = nil
+    for _, c in ipairs(mapChange) do c.collider:destroy() end
+
+    for _, data in pairs(mapData) do
+        for _, c in ipairs(data.npcs) do c.collider:destroy() end
+        for _, c in ipairs(data.chests) do c.collider:destroy() end
+        
+    end
+
+    mapData = {}
+    walls, plants, bushes, stones, trees, torches = {}, {}, {}, {}, {}, {}
+    chests, npcs, enemies, interactables = {}, {}, {}, {}
+    mapChange = {}
+    combatCooldown = 0
 end
 
 
@@ -296,9 +329,9 @@ function Explore.update(dt)
                 if result == "won" then
                     table.remove(enemies, i)
                 elseif result == "lost" then
-                    State:push(LoseState)
+                    State.push(LoseState)
                 elseif result == "boss" then
-                    State:push(WinState)
+                    State.push(WinState)
                 elseif result == "fled" then
                     combatCooldown = 2
                 end
@@ -334,7 +367,9 @@ function Explore.update(dt)
         cam.y = (mapH - h/2/cam.scale)
     end
 
-    
+    for _, torch in ipairs(torches) do
+        torch.anim:update(dt)
+    end
 end
 
 function Explore.draw()
@@ -344,6 +379,7 @@ function Explore.draw()
         map:drawLayer(map.layers["Height 1"])
         map:drawLayer(map.layers["Test"])
         map:drawLayer(map.layers["Chests"])
+        map:drawLayer(map.layers["Props"])
         map:drawLayer(map.layers["Dungeon"])
         if currentMapPath == "maps/testCatacombs.lua" then
             scale = 1.25
@@ -353,6 +389,9 @@ function Explore.draw()
         end
         for _, enemy in ipairs(enemies) do
             enemy.anim:draw(enemy.spriteSheet, enemy.x+5, enemy.y+5, nil, scale*0.75, scale*0.75, 32, 32)
+        end
+        for _, torch in ipairs(torches) do
+            torch.anim:draw(torch.spriteSheet, torch.x, torch.y, nil, 1, 1, 0, 16)
         end
         player.anim:draw(player.spriteSheet, player.x, player.y, nil, scale, scale, 8, 14)
         map:drawLayer(map.layers["Height 2"])
@@ -375,11 +414,32 @@ function Explore.keypressed(key)
         if i.haveMet == false then
             i.dialog.introNotMet(i)
             DialogManager:pop()
-            State.push(DialogState, function () State.push(Utils.whichState(i), i) end)
+            State.push(DialogState, function () 
+                if i.subType == "Start" then
+                    return
+                else
+                    State.push(Utils.whichState(i), i) 
+                end
+            end)
         elseif i.haveMet then
-            i.dialog.introMet(i)
+            local found = false
+            for i, item in ipairs(player.inventory.items.items) do
+                if item.name == "Definitely real looking Eye" then
+                    found = true
+                end
+            end
+            local goalMet = i.dialog.introMet(i, found)
             DialogManager:pop()
-            State.push(DialogState, function () State.push(Utils.whichState(i), i) end)
+            State.push(DialogState, function () 
+                if i.subType == "Start" then
+                    return
+                else
+                    State.push(Utils.whichState(i), i) 
+                end
+            end)
+            if goalMet then
+                State.push(LoseState)
+            end
         else
             if i.type == "MapChange" then
                 loadMap(i.mapPath, i.spawnX, i.spawnY)

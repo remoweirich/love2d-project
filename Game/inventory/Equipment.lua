@@ -52,7 +52,6 @@ end
 
 function Equipment:repair()
     self.durability = self.max_durability
-    print("Here you go, weapon repaired!")
 end
 
 return Equipment

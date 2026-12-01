@@ -22,7 +22,7 @@ EnemyData.templates = {
     },
     armed_skeleton = {
         name = "Armed Skeleton", hp = 13,
-        attack = 15, defence = 2,
+        attack = 12, defence = 2,
         speed = 35, goldDrop = 6,
         randomNoises = {
             "Clack-clack!", "*Rattle...*", "Creak-snap!", "*Teeth chattering*",
@@ -30,8 +30,8 @@ EnemyData.templates = {
         }
     },
     shielded_skeleton = {
-        name = "Shielded Skeleton", hp = 13,
-        attack = 15, defence = 8,
+        name = "Shielded Skeleton", hp = 16,
+        attack = 12, defence = 10,
         speed = 30, goldDrop = 8,
         randomNoises = {
             "Clack-clack!", "*Rattle...*", "Creak-snap!", "*Teeth chattering*",

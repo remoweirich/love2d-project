@@ -74,6 +74,92 @@ Dialog.shopkeeperDialog = {
 }
 
 
+Dialog.blacksmithDialog = {
+    introNotMet = function(blacksmith)
+        if blacksmith.haveMet == false then
+            DialogManager:push({
+                title = "Blacksmith " .. blacksmith.name,
+                text = "Another lost soul down here eh?\n I hope you're more talkative than the other folk around here."
+            })
+            DialogManager:push({
+                title = "Blacksmith " .. blacksmith.name,
+                text = "But hey, what can I do ye for? Got any weapons that need sharpening?"
+            })
+            blacksmith.haveMet = true
+        end
+    end,
+
+    introMet = function(blacksmith)
+        DialogManager:push({
+            title = "Blacksmith " .. blacksmith.name,
+            text = Dialog.randomHelloBl()
+        })
+    end,
+
+    outro = function(blacksmith)
+        DialogManager:push({
+            title = "Blacksmith " .. blacksmith.name,
+            text = "Be safe out there, folk down here be making you crazy, I'm telling you!"
+        })
+    end
+
+}
+
+
+Dialog.startingDialog = {
+    introNotMet = function(npc)
+        DialogManager:push({
+            title = npc.name,
+            text = "Ah, you must be the one Jeffrey sent!"
+        })
+        DialogManager:push({
+            title = npc.name,
+            text = "No? Oh... You sure match his description, with your... hair.. and stuff.."
+        })
+        DialogManager:push({
+            title = npc.name,
+            text = "Well anyway, I was just now wondering how I could get into that cave a bit south from here.."
+        })
+        DialogManager:push({
+            title = npc.name,
+            text = "Someone stole something very dear to me, you know...\n But you seem strong and much more capable than I am! Would you help me out here?",
+            options = {
+                {
+                    "Help him",
+                    function ()
+                        DialogManager:show("Great! Now, You're looking for something that looks like an Eye!...\nDon't be silly, it's not a real eye of course haha!\nWell, let me know, when you found it. I will reward you handsomely!")
+                    end
+                }
+            }
+        })
+        npc.haveMet = true
+    end,
+
+    introMet = function (npc, found)
+        if found then     
+            DialogManager:push({
+                title = npc.name,
+                text = "Wow, you really found it! I knew I could count on you.\nWell done!",
+                options = {
+                    {
+                        "Give him the eye",
+                        function ()
+                            return true
+                        end
+                    }
+                }
+            })
+        else
+            DialogManager:push({
+                title = npc.name,
+                text = "You really found it?.. Oh, nevermind then. I will continue believing in you!."
+            })
+            return false
+        end
+    end
+}
+
+
 function Dialog.randomHello()
     local texts = {
       "Hey, haven't we met before? Your face certainly looks familiar to me.\n How can I help you today?",
@@ -85,7 +171,18 @@ function Dialog.randomHello()
       "Today I'm in the mood for spending some gold myself. Have you got something for me?"
     }
     return texts[love.math.random(1, #texts)]
-  end
+end
+
+function Dialog.randomHelloBl()
+    local texts = {
+        "Hey, haven't we met before? Your face certainly looks familiar to me.\n Can I help you with smithing?",
+        "Hi, how can I help you?",
+        "gurhgrhrhr...\n kiddinnggg, should've seen your face!!\n Anyway, what can I do ye for?",
+        "Wow, that weapon there definitely needs some sharpening, let me help you.",
+        "Give an old man some work, come on"
+    }
+    return texts[love.math.random(1, #texts)]
+end
 
 
 return Dialog

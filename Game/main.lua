@@ -3,6 +3,7 @@ world = wf.newWorld(0, 0)
 
 local State = require "states/State"
 local Explore = require "states/Explore"
+local LoseState = require "states/LoseState"
 
 local ItemData = require "data/ItemData"
 
@@ -10,6 +11,7 @@ local BookUI = require "UI/BookUI"
 local ChestUI = require "UI/ChestUI"
 local ShopUI = require "UI/ShopUI"
 local CommonUI = require "UI/CommonUI"
+local BlacksmithUI = require "UI/BlacksmithUI"
 
 local Dialog = require "Dialog"
 
@@ -24,33 +26,42 @@ local function updateUI(winH)
     uiFont:setFilter("linear", "linear")
 end
 
+local playerSpriteSheetPath = "images/character_14_frame16x20.png"
+local playerParams = {
+    x = 350, y = 250, 
+    hp = 25, speed = 50, 
+    imagePath = playerSpriteSheetPath
+}
 
-
-function love.load()
-
-    love.graphics.setDefaultFilter("nearest", "nearest")
-    local playerSpriteSheetPath = "images/character_14_frame16x20.png"
-
-    local playerParams = {
-        x = 350, y = 250, 
-        hp = 25, speed = 50, 
-        imagePath = playerSpriteSheetPath
-    }
+local function newGame()
+    State.clear()
+    if player then
+        player.collider:destroy()
+    end
 
     player = Player.new(playerParams, 30, 0)
-
     local axe = ItemData.new("axe")
     axe:repair()
     player.inventory:add_item(axe, 0)
+
+    State.push(Explore, "maps/test2.lua", 350, 250)
+end
+
+
+function love.load()
+    love.graphics.setDefaultFilter("nearest", "nearest")
     
-    
+    CommonUI.load()
     BookUI.load()
     ChestUI.load()
     ShopUI.load()
+    BlacksmithUI.load()
     Dialog.load()
 
     updateUI(love.graphics.getHeight())
-    State.push(Explore, "maps/test2.lua", 350, 250)
+    LoseState.onRestart = newGame
+    newGame()
+
 end
 
 function love.keypressed(key)
@@ -62,6 +73,7 @@ function love.update(dt)
     ChestUI.update(dt)
     ShopUI.update(dt)
     BookUI.update(dt)
+    BlacksmithUI.update(dt)
     Dialog.update(dt)
 end
 

@@ -1,18 +1,24 @@
 local CommonUI = {}
 
 CommonUI.icons = {
-    { name = "Knight's Straight Sword", icon = "images/icons/KnightsStraightSword.png" },
-    { name = "Great Health Potion", icon = "images/icons/GreatHealthPotion.png"},
-    { name = "Executioner's Axe", icon = "images/icons/ExecutionersAxe.png"},
-    { name = "Charon's Kiss", icon = "images/icons/CharonsKiss.png"},
-    { name = "Unsharp Dagger", icon = "images/icons/UnsharpDagger.png" },
-    { name = "Dirty Gold Coin", icon = "images/icons/Coin.png" },
-    { name = "Brittle-Bone Brew", icon = "images/icons/BrittleBoneBrew.png" }
+    { name = "Knight's Straight Sword", iconPath = "images/icons/KnightsStraightSword.png" },
+    { name = "Great Health Potion", iconPath = "images/icons/GreatHealthPotion.png"},
+    { name = "Executioner's Axe", iconPath = "images/icons/ExecutionersAxe.png"},
+    { name = "Charon's Kiss", iconPath = "images/icons/CharonsKiss.png"},
+    { name = "Unsharp Dagger", iconPath = "images/icons/UnsharpDagger.png" },
+    { name = "Dirty Gold Coin", iconPath = "images/icons/Coin.png" },
+    { name = "Brittle-Bone Brew", iconPath = "images/icons/BrittleBoneBrew.png" }
 
 }
 
 CommonUI.fonts = {}
 local lastScale = nil
+
+function CommonUI.load()
+    for i, icnPath in ipairs(CommonUI.icons) do
+        icnPath.icon = love.graphics.newImage(icnPath.iconPath)
+    end
+end
 
 function CommonUI.updateFonts(scale, baseFontSize)
     if scale == lastScale then return end
