@@ -25,7 +25,7 @@ A top-down 2D action RPG built with [LÖVE](https://love2d.org/) (Lua). Explore 
 
 ## Play without installing LÖVE
 
-Pre-built executables are available on the [Releases page](../../releases):
+Pre-built executables are available on the [Releases page](https://github.com/remoweirich/love2d-project/releases):
 
 | Platform | File |
 |---|---|
